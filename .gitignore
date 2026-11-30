@@ -1,0 +1,14 @@
+# Build output
+/build/
+/dist-out/
+*.o
+*.tmp
+
+# Editor / OS noise
+*.swp
+*~
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc

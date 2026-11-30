@@ -1,0 +1,6 @@
+This package contains binaries from Teto (https://github.com/denialwm/teto).
+Teto is licensed under the Apache License 2.0; the full text is in
+LICENSE.teto.
+
+Android 13 adaptation: RegisterNatives shim, guest linker64 TLS offsets and
+the host libcxx.so build.
