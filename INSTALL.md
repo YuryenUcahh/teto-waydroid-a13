@@ -12,7 +12,7 @@ The release archive extracts to a `teto-a13/` directory:
 | In archive | Target (overlay) | Description |
 | --- | --- | --- |
 | `system/lib64/libberberis_arm64.so` | `/system/lib64/` | RegisterNatives shim (A13) |
-| `system/lib64/libberberis_arm64_real.so` | `/system/lib64/` | Real Teto |
+| `system/lib64/libberberis_arm64_real.so` | `/system/lib64/` | Real Teto, SHA-512 fix applied |
 | `system/lib64/libberberis_exec_region.so` | `/system/lib64/` | Teto exec region |
 | `system/lib64/libberberis_proxy_*.so` | `/system/lib64/` | 21 host proxy libraries |
 | `system/lib64/libcxx.so` | `/system/lib64/` | Host libc++ needed by Teto (SONAME `libcxx.so`) |
@@ -39,6 +39,7 @@ The release archive extracts to a `teto-a13/` directory:
 ```bash
 cd teto-a13
 sha256sum -c SHA256SUMS
+cd ..
 ```
 
 ## 1) Stop Waydroid and take a backup

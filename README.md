@@ -21,6 +21,7 @@ same-length ELF patches:
 | `libberberis_arm64.so` (shim) | loads the real Teto, inherits its `NativeBridgeItf`, and hooks the JNI `RegisterNatives` table in ART to wrap guest pointers |
 | `libvk2.so` | supplies no-op stubs for the 16 Vulkan 1.4 functions that the Android 13 host `libvulkan.so` lacks, so proxy libraries load |
 | `libcxx.so` | host libc++ that Teto links against, installed under its own SONAME |
+| patched `libberberis_arm64_real.so` | corrects the `SHA512H`/`SHA512H2` instructions, see [SHA-512 fix](#sha-512-fix) |
 | patched `linker64` | guest linker adjusted for the Android 13 bionic TLS layout |
 | `abilist32=x86` | keeps the 32-bit zygote of the Android 13 image working |
 
@@ -83,6 +84,20 @@ Android 13 (LineageOS 20, vanilla).
    bionic TCB/TLS layout. Five bytes are patched so the same binary works on
    the Android 13 host.
 
+## SHA-512 fix
+
+This fork differs from the original v1.0.0 bundle in one installed file,
+`system/lib64/libberberis_arm64_real.so`. Teto computed the ARM64
+instructions `SHA512H` and `SHA512H2` from the wrong register halves, so
+every SHA-384/SHA-512 hash made with them was wrong. That can break TLS
+connections in apps that bundle their own OpenSSL.
+
+The patched code was run on an x86-64 host against 26 reference hashes: the
+original got 0 right, the patched version all 26. It also resolves the
+"network connection is unstable" error in Octopath Traveler SEA
+(`com.netease.octopath.sea`): with the patch, the game connects (tested on a
+Steam Deck, Waydroid Android 13).
+
 ## Limitations
 
 * **Android 13 only.** Android 14+ provides the required ART API natively and
@@ -115,7 +130,8 @@ Android 13 (LineageOS 20, vanilla).
 │   ├── build-shim.sh
 │   ├── build-vkstub.sh
 │   ├── build-all.sh
-│   └── patch-elf.py   DT_NEEDED/DT_SONAME patcher
+│   ├── patch-elf.py   DT_NEEDED/DT_SONAME patcher
+│   └── patch-sha512.py  SHA512H/SHA512H2 fix for the Teto binary
 ├── dist/              release archive (manual install)
 └── .github/workflows/ CI that builds and verifies the host libraries
 ```
