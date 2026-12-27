@@ -4,3 +4,6 @@ LICENSE.teto.
 
 Android 13 adaptation: RegisterNatives shim, guest linker64 TLS offsets and
 the host libcxx.so build.
+
+Modified by gagantous (2026-12-27): libberberis_arm64_real.so has its
+SHA512H/SHA512H2 code corrected, see tools/patch-sha512.py.

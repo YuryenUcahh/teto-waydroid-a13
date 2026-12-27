@@ -10,7 +10,7 @@ binaries are adjusted with in-place ELF patches.
 | --- | --- |
 | `libberberis_arm64.so` (shim) | built here from `src/nbpoke-a13.c` |
 | `libvk2.so` | built here from `src/vkstub-a13.c` |
-| `libberberis_arm64_real.so` | Teto binary, `DT_NEEDED` patched |
+| `libberberis_arm64_real.so` | Teto binary, `DT_NEEDED` and SHA-512 code patched |
 | `libberberis_exec_region.so` | Teto binary, unchanged |
 | `libberberis_proxy_*.so` | Teto binaries, `DT_NEEDED` patched |
 | `libcxx.so` | host libc++, SONAME patched |
@@ -76,7 +76,8 @@ is installed under its own SONAME so it cannot clash with the system
 The real Teto must keep the SONAME `libberberis_arm64.so` (proxy libraries
 reference that name), while the shim takes the filename
 `libberberis_arm64.so`. Therefore the real binary is installed as
-`libberberis_arm64_real.so` and its only change is the libc++ dependency:
+`libberberis_arm64_real.so`. Its first change is the libc++ dependency (the
+second is the SHA-512 fix in step 2.4):
 
 ```bash
 cp path/to/teto/libberberis_arm64.so build/libberberis_arm64_real.so
@@ -109,6 +110,20 @@ done
 tools/patch-elf.py --list build/libberberis_proxy_libvulkan.so
 ```
 
+### 2.4 SHA-512 instructions
+
+Teto computes the ARM64 instructions `SHA512H` and `SHA512H2` from the wrong
+register halves, so SHA-384/SHA-512 results are wrong. Fix the file from
+step 2.2 in place:
+
+```bash
+tools/patch-sha512.py build/libberberis_arm64_real.so build/libberberis_arm64_real.so
+```
+
+The tool replaces machine code, so it accepts only the exact Teto binary
+shipped in this bundle (checked by SHA-256). With any other Teto build, fix
+`Sha512` in Teto's `interpreter/arm64/interpreter.h` and rebuild instead.
+
 ## 3) Patch the guest linker (TLS offsets)
 
 The Android 17 guest `linker64` expects the A17 bionic TCB/TLS layout. On the
@@ -135,7 +150,7 @@ teto-a13/
 │   ├── etc/ld.config.arm64.txt
 │   └── lib64/
 │       ├── libberberis_arm64.so          (shim, from step 1)
-│       ├── libberberis_arm64_real.so     (patched, step 2.2)
+│       ├── libberberis_arm64_real.so     (patched, steps 2.2 and 2.4)
 │       ├── libberberis_exec_region.so
 │       ├── libberberis_proxy_*.so        (patched, step 2.3)
 │       ├── libcxx.so                     (patched, step 2.1)
